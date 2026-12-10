@@ -9,7 +9,7 @@
 <style>
 /* VOICE: frech, Pausenhof – ein Klassen-Gag, aber sauber gemacht
    IDEA: ausgedrucktes Bingo-Blatt, das man mit einem roten Stempel abstempelt
-   PICTURE: die 3×3-Karte selbst, oben, groß
+   PICTURE: die 5×5-Karte selbst, oben, groß
    COLOUR and TYPE: Papierweiß/Tinte, Pastellfelder, Stempelrot, Gold für PF; Bricolage + Caveat-Stempel
    LAYOUT: Karte, Status, Knöpfe, Zähler, Strichliste – eine Spalte, Handy zuerst */
 :root{
@@ -31,7 +31,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;
   padding:max(18px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(36px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
-.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .card{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:16px 12px 14px;position:relative}
 .card::before{content:"";position:absolute;inset:6px;border:1.5px solid var(--line);border-radius:13px;opacity:.35;pointer-events:none}
 header{text-align:center;margin-bottom:12px}
@@ -39,25 +39,26 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,11vw,3.3rem
 h1 .pf{background:var(--gold);color:#16233a;padding:0 .14em;border-radius:6px}
 h1 .star{color:var(--gold);font-size:.55em;vertical-align:.35em}
 .sub{font-size:.95rem;color:var(--muted);font-weight:500;margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2.5px solid var(--line);border-radius:6px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2.5px solid var(--line);border-radius:6px;overflow:hidden}
 .cell{appearance:none;border:0;border-right:2px solid var(--line);border-bottom:2px solid var(--line);aspect-ratio:1/1;width:100%;
-  padding:6px 4px 16px;font:inherit;color:var(--ink);cursor:pointer;position:relative;overflow:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;
+  padding:3px 2px;font:inherit;color:var(--ink);cursor:pointer;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s ease,filter .12s ease}
-.cell:nth-child(3n){border-right:0}.cell:nth-child(n+7){border-bottom:0}
+.cell:nth-child(5n){border-right:0}.cell:nth-child(n+21){border-bottom:0}
 .cell:hover{filter:brightness(1.04)}.cell:active{transform:scale(.97)}
 .cell:focus-visible{outline:3px solid var(--stamp);outline-offset:-5px}
-.cell .t{font-family:var(--display);font-weight:600;font-size:clamp(.8rem,3.9vw,1.15rem);line-height:1.1;hyphens:auto;overflow-wrap:anywhere}
-.cell .i{font-size:clamp(1.2rem,6vw,1.8rem);line-height:1}
-.cell .at{position:absolute;bottom:3px;left:0;right:0;font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cell .n{position:absolute;top:4px;right:5px;font:700 .8rem/1 var(--body);color:#fff;background:var(--stamp);border-radius:999px;padding:3px 6px}
+.cell .t{font-family:var(--display);font-weight:600;font-size:clamp(.56rem,2.55vw,.86rem);line-height:1.08;hyphens:auto;overflow-wrap:anywhere}
+.cell .i{font-size:clamp(.9rem,4.4vw,1.35rem);line-height:1}
+.cell .at{display:none}
+.cell .n{position:absolute;top:2px;right:2px;font:700 .62rem/1 var(--body);color:#fff;background:var(--stamp);border-radius:999px;padding:2px 4px}
 .cell[data-bg="1"]{background:var(--c1)}.cell[data-bg="2"]{background:var(--c2)}.cell[data-bg="3"]{background:var(--c3)}.cell[data-bg="4"]{background:var(--c4)}
 .stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:scale(1.6) rotate(-14deg)}
-.stamp span{width:72%;aspect-ratio:1;border:4px solid var(--stamp);border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-family:var(--hand);font-size:clamp(1.3rem,7vw,2rem);color:var(--stamp);background:color-mix(in srgb,var(--stamp) 8%,transparent)}
+.stamp span{width:72%;aspect-ratio:1;border:3px solid var(--stamp);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--hand);font-size:clamp(.9rem,4.2vw,1.35rem);color:var(--stamp);background:color-mix(in srgb,var(--stamp) 8%,transparent)}
 .cell.on .stamp{opacity:.9;transform:scale(1) rotate(-14deg);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
 .cell.on .t,.cell.on .i{opacity:.4}
-.cell.win{box-shadow:inset 0 0 0 4px var(--win)}
+.cell.win{box-shadow:inset 0 0 0 3px var(--win)}
+.cell.free{background:var(--gold);color:#16233a;cursor:default}.cell.free .t{font-weight:800;font-size:clamp(.7rem,3vw,1rem)}
 .rules{margin:12px 4px 0;text-align:center;font-size:.92rem;line-height:1.45}
 .status{text-align:center;font-weight:600;font-size:1rem;min-height:1.5em}
 .status b{color:var(--stamp)}
@@ -107,7 +108,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <section class="card" aria-label="Bingo-Karte">
     <header>
       <h1><span class="star">★</span> <span class="pf">PF</span> BINGO <span class="star">★</span></h1>
-      <div class="sub" id="sub">3×3 Berufsakademie Bingo · 20 Begriffe</div>
+      <div class="sub" id="sub">5×5 Berufsakademie Bingo · 24 Begriffe</div>
     </header>
     <div class="grid" id="grid" role="group" aria-label="Felder"></div>
     <p class="rules">Wer eine Reihe voll hat (waagrecht, senkrecht oder diagonal), ruft <b>BINGO!</b></p>
@@ -141,7 +142,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <p class="note" style="margin-bottom:10px">Zählt alle Runden zusammen. <button class="btn" id="tallyReset" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem">Strichliste leeren</button></p>
   </details>
 
-  <p class="note">Tippe ein Feld an, wenn es passiert. Passiert es nochmal, tippe wieder: dann zählt es mit (×2, ×3 …). Vertippt? „Rückgängig“. Jeder bekommt beim ersten Öffnen eine eigene Karte mit 9 zufälligen Begriffen aus 20 – „Neue Karte“ zieht neu.</p>
+  <p class="note">Tippe ein Feld an, wenn es passiert. Passiert es nochmal, tippe wieder: dann zählt es mit (×2, ×3 …). Vertippt? „Rückgängig“. Jeder bekommt beim ersten Öffnen eine eigene, gemischte 5×5-Karte. Die Mitte ist FREI.</p>
 </div>
 
 <div class="namebox" id="nameBox" hidden role="dialog" aria-modal="true" aria-labelledby="nameH">
@@ -184,11 +185,17 @@ const FIELDS = [
   {t:"Politik", i:"🏛️", bg:1},
   {t:"Boots\u00ADschein", i:"⛵", bg:2},
   {t:"Temu", i:"📦", bg:4},
-  {t:"Shein", i:"🛍️", bg:4}
+  {t:"Shein", i:"🛍️", bg:4},
+  {t:"Hühner", i:"🐔", bg:3},
+  {t:"Norwegen", i:"🇳🇴", bg:2},
+  {t:"Campen", i:"🏕️", bg:3},
+  {t:"NATO-Alphabet", i:"📻", bg:1}
 ];
-const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const KEY = "pf-bingo-v3", OLD = "pf-bingo-v2";
-const mix = () => { const a = FIELDS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 9); };
+const N = 5, MID = 12, LINES = [];
+for (let r = 0; r < N; r++) { LINES.push([...Array(N)].map((_, c) => r * N + c)); LINES.push([...Array(N)].map((_, c) => c * N + r)); }
+LINES.push([...Array(N)].map((_, i) => i * N + i)); LINES.push([...Array(N)].map((_, i) => i * N + (N - 1 - i)));
+const KEY = "pf-bingo-v4", OLD = "pf-bingo-v3";
+const mix = () => { const a = FIELDS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } a.splice(MID, 0, -1); return a; };
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
 if (!S) {
@@ -199,20 +206,23 @@ if (!S) {
 S.tally = S.tally || {}; S.hist = S.hist || [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
+const onP = (p) => S.order[p] === -1 || !!S.on[S.order[p]];
 const lineKey = (l) => l.map((p) => S.order[p]).sort().join("-");
-const fullLines = () => LINES.filter((l) => l.every((p) => S.on[S.order[p]]));
+const fullLines = () => LINES.filter((l) => l.every(onP));
 
 function render(){
   const grid = $("grid"); grid.innerHTML = "";
   const winCells = new Set(); fullLines().forEach((l) => l.forEach((p) => winCells.add(p)));
   S.order.forEach((fi, pos) => {
+    if (fi === -1) { const fr = document.createElement("div"); fr.className = "cell free" + (winCells.has(pos) ? " win" : ""); fr.setAttribute("aria-label", "Freifeld");
+      fr.innerHTML = '<span class="i" aria-hidden="true">⭐</span><span class="t">FREI</span>'; grid.appendChild(fr); return; }
     const f = FIELDS[fi], on = S.on[fi], b = document.createElement("button");
     b.type = "button"; b.className = "cell" + (on ? " on" : "") + (winCells.has(pos) ? " win" : ""); b.dataset.bg = f.bg;
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.setAttribute("aria-label", f.t.replace(/­/g, "") + (on ? ", gestempelt" + (on.n > 1 ? ", " + on.n + " Mal" : "") : ""));
     b.innerHTML = '<span class="t"></span><span class="i" aria-hidden="true"></span><span class="stamp" aria-hidden="true"><span>PF!</span></span>';
     b.querySelector(".t").textContent = f.t; b.querySelector(".i").textContent = f.i;
-    if (on) { const at = document.createElement("span"); at.className = "at"; at.textContent = "um " + on.at; b.appendChild(at);
+    if (on) { b.title = "zuerst um " + on.at;
       if (on.n > 1) { const n = document.createElement("span"); n.className = "n"; n.textContent = "×" + on.n; b.appendChild(n); } }
     b.addEventListener("click", () => tap(fi));
     grid.appendChild(b);
@@ -221,8 +231,8 @@ function render(){
   $("sRounds").textContent = S.rounds; $("sBingos").textContent = S.bingos; $("sStamps").textContent = stamped;
   const st = $("status");
   if (lines) st.innerHTML = "<b>BINGO</b> – " + lines + (lines === 1 ? " Reihe voll" : " Reihen voll");
-  else { let best = 0; LINES.forEach((l) => { best = Math.max(best, l.filter((p) => S.on[S.order[p]]).length); });
-    st.textContent = stamped === 0 ? "Noch nichts passiert. Abwarten …" : best === 2 ? "Nur noch 1 Feld bis BINGO!" : stamped + " von 9 Feldern gestempelt"; }
+  else { let best = 0; LINES.forEach((l) => { best = Math.max(best, l.filter(onP).length); });
+    st.textContent = stamped === 0 ? "Noch nichts passiert. Abwarten …" : best === N - 1 ? "Nur noch 1 Feld bis BINGO!" : stamped + " von 24 Feldern gestempelt"; }
   $("undo").disabled = !S.hist.length;
   if (typeof queuePush === "function") queuePush();
   $("shuffle").title = stamped ? "Mischt die Karte neu – Stempel bleiben bei ihren Feldern" : "";
