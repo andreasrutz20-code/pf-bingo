@@ -101,14 +101,78 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .namebox p{margin:0;font-size:.85rem;color:var(--muted)}
 canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 @media (prefers-reduced-motion:reduce){.cell,.cell.on .stamp{transition:none}}
+/* ---- Pro-Layout 2026-12-10 ---- */
+.grid{gap:2px;background:var(--line)} .grid .cell{border:0}
+.grid[data-n="3"] .cell .t{font-size:clamp(.95rem,4.8vw,1.35rem)} .grid[data-n="3"] .cell .i{font-size:clamp(1.7rem,8.5vw,2.5rem)}
+.grid[data-n="4"] .cell .t{font-size:clamp(.74rem,3.5vw,1.08rem)} .grid[data-n="4"] .cell .i{font-size:clamp(1.25rem,6vw,1.85rem)}
+.grid[data-n="3"] .stamp span,.grid[data-n="4"] .stamp span{font-size:clamp(.9rem,4vw,1.2rem)}
+body.pick .wrap>:not(#start){display:none!important}
+.start{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:22px 16px 18px;text-align:center;display:flex;flex-direction:column;gap:14px;position:relative}
+.start::before{content:"";position:absolute;inset:6px;border:1.5px solid var(--line);border-radius:13px;opacity:.35;pointer-events:none}
+.start .lead{margin:0;color:var(--muted);font-weight:500}
+.sizes{display:flex;flex-direction:column;gap:10px}
+.size{appearance:none;font:inherit;color:var(--ink);cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;
+  padding:12px 14px;border-radius:14px;border:2px solid color-mix(in srgb,var(--line) 70%,transparent);background:var(--bg);min-height:88px;transition:transform .12s,border-color .12s}
+.size:hover{border-color:var(--gold)} .size:active{transform:scale(.98)} .size:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.size.cur{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.size .mini{display:grid;gap:2px;width:64px;aspect-ratio:1;padding:3px;border-radius:8px;background:var(--line)}
+.size .mini i{border-radius:2px;background:var(--c2)} .size .mini i:nth-child(3n){background:var(--c1)} .size .mini i:nth-child(4n+1){background:var(--c3)}
+.size .mini i.fr{background:var(--gold)} .size .mini i.st{background:var(--stamp)}
+.size b{font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1.1;display:block}
+.size small{color:var(--muted);font-size:.85rem;display:block;margin-top:2px}
+.size .tag{font:700 .7rem var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--line) 14%,transparent);color:var(--muted);white-space:nowrap}
+.size.cur .tag{background:var(--gold);color:#16233a}
+#resume{align-self:center;background:var(--stamp);border-color:var(--stamp);color:#fff}
+#resume:hover{filter:brightness(1.08);background:var(--stamp)}
+#bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cell .t{overflow-wrap:normal;word-break:normal;hyphens:manual;-webkit-hyphens:manual}
+.cell{transition:transform .12s ease,filter .12s ease,background-color .2s ease}
+.cell.on{background:var(--stamp)!important;color:#fff}
+.cell.on .t,.cell.on .i{opacity:1}
+.cell.on .t{font-weight:800}
+.stamp{inset:auto;bottom:3px;left:4px;transform:scale(.4) rotate(-14deg);opacity:0}
+.stamp span{width:auto;aspect-ratio:auto;border:0;background:none;color:#fff;font-size:clamp(.7rem,3vw,.95rem);line-height:1}
+.cell.on .stamp{opacity:.95;transform:scale(1) rotate(-14deg)}
+.cell .n{background:#fff;color:var(--stamp)}
+.cell.win{box-shadow:inset 0 0 0 3px var(--gold)}
+.cell.on.win{background:var(--win)!important}
+.cell.free.win{box-shadow:inset 0 0 0 3px var(--win)}
+.status{align-self:center;padding:6px 16px;border-radius:999px;background:color-mix(in srgb,var(--line) 12%,transparent)}
+.status.hot{background:var(--gold);color:#16233a}
+.status.won{background:var(--win);color:#fff}
+#bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bar .btn{padding:8px 6px;font-size:.9rem;white-space:nowrap}
+.stats{gap:8px}
+.stats span{background:var(--paper);border:2px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:12px;padding:6px 12px;min-width:92px;text-align:center;display:flex;flex-direction:column;line-height:1.15;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.stats b{font-family:var(--display);font-size:1.5rem;order:-1;letter-spacing:0}
+.rank .b{color:var(--ink)} .rank li:nth-child(-n+3) .b{color:#b8860b}
+:root[data-theme="dark"] .rank li:nth-child(-n+3) .b{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rank li:nth-child(-n+3) .b{color:var(--gold)}}
+.rank li:nth-child(1){background:color-mix(in srgb,var(--gold) 16%,transparent)!important}
+.rank li{grid-template-columns:2em minmax(0,1fr) auto auto;gap:8px;padding:8px}
+.rank .b,.rank .s{white-space:nowrap}
+.rank .s{font-size:.78rem}
+.live{margin-left:auto;font:600 .78rem var(--body);color:var(--win);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--win);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+details.help{border-style:dashed}
+details.help p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <section class="start" id="start" hidden aria-labelledby="startH">
+    <h1 id="startH"><span class="star">★</span> <span class="pf">PF</span> BINGO <span class="star">★</span></h1>
+    <p class="lead">Wähle deine Karte – je größer, desto schwerer das Bingo.</p>
+    <button class="btn" id="resume" type="button" hidden>▶ Weiterspielen</button>
+    <div class="sizes" id="sizes"></div>
+    <p class="note" id="startNote"></p>
+  </section>
   <section class="card" aria-label="Bingo-Karte">
     <header>
       <h1><span class="star">★</span> <span class="pf">PF</span> BINGO <span class="star">★</span></h1>
-      <div class="sub" id="sub">5×5 Berufsakademie Bingo · 31 Begriffe</div>
+      <div class="sub" id="sub">5×5 Berufsakademie Bingo · 33 Begriffe</div>
     </header>
     <div class="grid" id="grid" role="group" aria-label="Felder"></div>
     <p class="rules">Wer eine Reihe voll hat (waagrecht, senkrecht oder diagonal), ruft <b>BINGO!</b></p>
@@ -119,6 +183,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div class="bar" id="bar">
     <button class="btn" id="undo" type="button" disabled>↶ Rückgängig</button>
     <button class="btn" id="shuffle" type="button">Neue Karte</button>
+    <button class="btn" id="home" type="button">▦ Kartengröße</button>
     <button class="btn danger" id="reset" type="button">Neue Runde</button>
   </div>
   <div class="confirm" id="confirm" hidden>
@@ -131,7 +196,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div class="stats"><span>Runde <b id="sRounds">1</b></span><span>Bingos <b id="sBingos">0</b></span><span>Stempel <b id="sStamps">0</b></span></div>
 
   <section class="rank" aria-labelledby="rankH">
-    <h2 id="rankH">🏆 Rangliste der Klasse</h2>
+    <h2 id="rankH">🏆 Rangliste <span class="live" id="live" hidden><i></i><span id="liveN"></span></span></h2>
     <p class="me"><span id="meName">Noch kein Name</span><button class="btn" id="nameBtn" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem">Name ändern</button></p>
     <ol id="rankList"></ol>
     <p class="info" id="rankInfo">Rangliste wird geladen …</p>
@@ -143,7 +208,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <p class="note" style="margin-bottom:10px">Zählt, wie oft es laut Klasse passiert ist (höchster Stand aller Mitspieler), dahinter dein eigener Wert. Aktualisiert sich alle 20 Sekunden. <button class="btn" id="tallyReset" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem">Strichliste leeren</button></p>
   </details>
 
-  <p class="note">Tippe ein Feld an, wenn es passiert. Tippst du ein gestempeltes Feld nochmal an, kannst du „+1 nochmal“ zählen (×2, ×3 …) oder den Stempel wieder wegmachen. Weggemachte Stempel zählen auch in der Liste nicht mehr. Jeder bekommt beim ersten Öffnen eine eigene 5×5-Karte mit 24 von 31 Begriffen. Die Mitte ist FREI.</p>
+  <details class="help"><summary>So funktioniert's</summary><p>Tippe ein Feld an, wenn es passiert. Tippst du ein gestempeltes Feld nochmal an, kannst du „+1 nochmal“ zählen (×2, ×3 …) oder den Stempel wieder wegmachen. Weggemachte Stempel zählen auch in der Liste nicht mehr. Jeder bekommt beim ersten Öffnen eine eigene, zufällig gemischte Karte: 3×3, 4×4 oder 5×5 (Knopf „Kartengröße“). Bei 5×5 ist die Mitte FREI.</p></details>
+  <p class="note">PF Bingo · nur zum Spaß in der Klasse</p>
 </div>
 
 <div class="namebox" id="nameBox" hidden role="dialog" aria-modal="true" aria-labelledby="nameH">
@@ -172,7 +238,7 @@ const FIELDS = [
   {t:"Toyota", i:"🚗", bg:2},
   {t:"Urlaubs\u00ADstories", i:"🌴", bg:4},
   {t:"Zu spät kommen", i:"⏰", bg:2},
-  {t:"Mitten im Unterricht raus\u00ADgehen", i:"🚪", bg:3},
+  {t:"Mitten im Unter\u00ADricht raus\u00ADgehen", i:"🚪", bg:3},
   {t:"Wisst ihr, was … heißt?", i:"🤔", bg:3},
   {t:"Früher …", i:"🧑‍🏫", bg:3},
   {t:"China", i:"🇨🇳", bg:3},
@@ -182,7 +248,7 @@ const FIELDS = [
   {t:"Google", i:"🔎", bg:2},
   {t:"Musk", i:"🚀", bg:1},
   {t:"Über Schüler ranten", i:"😤", bg:4},
-  {t:"Alles außer Unterricht", i:"🙃", bg:3},
+  {t:"Alles außer Unter\u00ADricht", i:"🙃", bg:3},
   {t:"Politik", i:"🏛️", bg:1},
   {t:"Boots\u00ADschein", i:"⛵", bg:2},
   {t:"Temu", i:"📦", bg:4},
@@ -192,18 +258,25 @@ const FIELDS = [
   {t:"Campen", i:"🏕️", bg:3},
   {t:"NATO-Alphabet", i:"📻", bg:1},
   {t:"Honeywell", i:"🏢", bg:2},
-  {t:"Kohlekraftwerk", i:"🏭", bg:4},
-  {t:"Englische Abkürzungen", i:"🔤", bg:1},
-  {t:"Volkswagen", i:"🚙", bg:2},
+  {t:"Kohle\u00ADkraft\u00ADwerk", i:"🏭", bg:4},
+  {t:"Englische Abkür\u00ADzungen", i:"🔤", bg:1},
+  {t:"Volks\u00ADwagen", i:"🚙", bg:2},
   {t:"„Nehhh“", i:"🙅", bg:3},
   {t:"Hausbau", i:"🏠", bg:4},
-  {t:"Porsche", i:"🏎️", bg:1}
+  {t:"Porsche", i:"🏎️", bg:1},
+  {t:"Audi", i:"🚘", bg:3},
+  {t:"Donald", i:"🦅", bg:2}
 ];
-const N = 5, MID = 12, LINES = [];
-for (let r = 0; r < N; r++) { LINES.push([...Array(N)].map((_, c) => r * N + c)); LINES.push([...Array(N)].map((_, c) => c * N + r)); }
-LINES.push([...Array(N)].map((_, i) => i * N + i)); LINES.push([...Array(N)].map((_, i) => i * N + (N - 1 - i)));
+let N = 5, MID = 12, LINES = [];
+const SIZES = [{ n: 3, name: "Schnell", d: "9 Felder · Bingo kommt schnell", tag: "leicht" }, { n: 4, name: "Klassik", d: "16 Felder · ausgewogen", tag: "mittel" }, { n: 5, name: "Profi", d: "24 Felder + FREI in der Mitte", tag: "schwer" }];
+function setSize(n){
+  N = n; MID = n === 5 ? 12 : -1; LINES = [];
+  for (let r = 0; r < N; r++) { LINES.push([...Array(N)].map((_, c) => r * N + c)); LINES.push([...Array(N)].map((_, c) => c * N + r)); }
+  LINES.push([...Array(N)].map((_, i) => i * N + i)); LINES.push([...Array(N)].map((_, i) => i * N + (N - 1 - i)));
+  const g = document.getElementById("grid"); g.dataset.n = N; g.style.gridTemplateColumns = "repeat(" + N + ",minmax(0,1fr))";
+}
 const KEY = "pf-bingo-v4", OLD = "pf-bingo-v3";
-const mix = () => { const a = FIELDS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } const b = a.slice(0, 24); b.splice(MID, 0, -1); return b; };
+const mix = () => { const a = FIELDS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } const b = a.slice(0, N * N - (MID >= 0 ? 1 : 0)); if (MID >= 0) b.splice(MID, 0, -1); return b; };
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
 if (!S) {
@@ -212,6 +285,7 @@ if (!S) {
     if (o) { S.rounds = o.rounds || 1; S.bingos = o.bingos || 0; S.tally = o.tally || {}; if (o.device) S.device = o.device; if (o.name) S.name = o.name; } } catch (e) {}
 }
 S.tally = S.tally || {}; S.hist = S.hist || [];
+S.size = S.size || Math.round(Math.sqrt(S.order.length)) || 5; setSize(S.size);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
 const onP = (p) => S.order[p] === -1 || !!S.on[S.order[p]];
@@ -240,7 +314,8 @@ function render(){
   const st = $("status");
   if (lines) st.innerHTML = "<b>BINGO</b> – " + lines + (lines === 1 ? " Reihe voll" : " Reihen voll");
   else { let best = 0; LINES.forEach((l) => { best = Math.max(best, l.filter(onP).length); });
-    st.textContent = stamped === 0 ? "Noch nichts passiert. Abwarten …" : best === N - 1 ? "Nur noch 1 Feld bis BINGO!" : stamped + " von 24 Feldern gestempelt"; }
+    st.textContent = stamped === 0 ? "Noch nichts passiert. Abwarten …" : best === N - 1 ? "🔥 Nur noch 1 Feld bis BINGO!" : stamped + " von " + (N * N - (MID >= 0 ? 1 : 0)) + " Feldern gestempelt"; st.classList.toggle("hot", best === N - 1); }
+  $("sub").textContent = N + "×" + N + " Berufsakademie Bingo · " + FIELDS.length + " Begriffe";
   $("undo").disabled = !S.hist.length;
   if (typeof queuePush === "function") queuePush();
   $("shuffle").title = stamped ? "Mischt die Karte neu – Stempel bleiben bei ihren Feldern" : "";
@@ -311,6 +386,23 @@ $("shuffle").addEventListener("click", () => { if (Object.keys(S.on).length) ask
 $("reset").addEventListener("click", () => ask("Alle Stempel löschen und neue Runde starten?", "Ja, neue Runde", () => { S.on = {}; S.won = []; S.hist = []; S.rounds += 1; save(); render(); }));
 $("tallyReset").addEventListener("click", () => ask("Deine eigene Strichliste leeren? (Die der Klasse bleibt.)", "Ja, leeren", () => { S.tally = {}; save(); render(); }));
 
+// Startseite: Kartengröße wählen
+function showStart(){
+  const has = Object.keys(S.on).length || S.hist.length;
+  $("sizes").innerHTML = SIZES.map((z) => { let m = ""; for (let i = 0; i < z.n * z.n; i++) m += '<i class="' + (z.n === 5 && i === 12 ? "fr" : (i % (z.n + 1) === 0 ? "st" : "")) + '"></i>';
+    return '<button class="size' + (z.n === S.size ? " cur" : "") + '" type="button" data-n="' + z.n + '"><span class="mini" style="grid-template-columns:repeat(' + z.n + ',1fr)" aria-hidden="true">' + m + '</span><span><b>' + z.n + '×' + z.n + ' · ' + z.name + '</b><small>' + z.d + '</small></span><span class="tag">' + (z.n === S.size ? "aktuell" : z.tag) + '</span></button>'; }).join("");
+  $("resume").hidden = !has; $("resume").textContent = "▶ Weiterspielen (" + S.size + "×" + S.size + ")";
+  $("startNote").textContent = FIELDS.length + " Begriffe aus dem Unterricht – jede Karte wird zufällig gemischt. Deine Stempel und die Strichliste bleiben beim Wechseln erhalten.";
+  document.body.classList.add("pick"); $("start").hidden = false; window.scrollTo(0, 0);
+}
+const hideStart = () => { document.body.classList.remove("pick"); $("start").hidden = true; window.scrollTo(0, 0); };
+$("sizes").addEventListener("click", (e) => { const b = e.target.closest(".size"); if (!b) return; const n = +b.dataset.n;
+  if (n !== S.size) { S.size = n; setSize(n); S.order = mix(); S.won = fullLines().map(lineKey); S.hist = []; save(); render(); }
+  hideStart(); });
+$("resume").addEventListener("click", hideStart);
+$("home").addEventListener("click", showStart);
+showStart();
+
 // Konfetti
 const cv = $("fx"), cx = cv.getContext("2d"); let parts = [], raf = 0;
 function confetti(){
@@ -355,6 +447,7 @@ function drawRank(){
     const medal = ["🥇", "🥈", "🥉"][i] || String(i + 1);
     [["pos", medal], ["nm", r.player], ["b", r.bingos + " Bingo" + (r.bingos === 1 ? "" : "s")], ["s", r.stamps + " Stempel"]].forEach(([c, t]) => { const sp = document.createElement("span"); sp.className = c; sp.textContent = t; li.appendChild(sp); });
     ol.appendChild(li); });
+  $("live").hidden = !rows.length; $("liveN").textContent = "live · " + rows.length + " Spieler";
   info(rows.length ? (S.name ? "" : "Trag einen Namen ein, um mitzumachen.") : "Noch niemand drin – hol dir den ersten Platz!");
 }
 function showName(){ $("nameIn").value = S.name; $("nameBox").hidden = false; setTimeout(() => $("nameIn").focus(), 50); }
