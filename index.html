@@ -124,6 +124,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div class="confirm" id="confirm" hidden>
     <span id="confirmText">Alle Stempel löschen?</span>
     <button class="btn danger" id="yes" type="button">Ja</button>
+    <button class="btn" id="again" type="button" hidden>+1 nochmal</button>
     <button class="btn" id="no" type="button">Abbrechen</button>
   </div>
 
@@ -142,7 +143,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <p class="note" style="margin-bottom:10px">Zählt alle Runden zusammen. <button class="btn" id="tallyReset" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem">Strichliste leeren</button></p>
   </details>
 
-  <p class="note">Tippe ein Feld an, wenn es passiert. Passiert es nochmal, tippe wieder: dann zählt es mit (×2, ×3 …). Vertippt? „Rückgängig“. Jeder bekommt beim ersten Öffnen eine eigene, gemischte 5×5-Karte. Die Mitte ist FREI.</p>
+  <p class="note">Tippe ein Feld an, wenn es passiert. Tippst du ein gestempeltes Feld nochmal an, kannst du „+1 nochmal“ zählen (×2, ×3 …) oder den Stempel wieder wegmachen. Weggemachte Stempel zählen auch in der Liste nicht mehr. Jeder bekommt beim ersten Öffnen eine eigene, gemischte 5×5-Karte. Die Mitte ist FREI.</p>
 </div>
 
 <div class="namebox" id="nameBox" hidden role="dialog" aria-modal="true" aria-labelledby="nameH">
@@ -246,8 +247,12 @@ function checkBingo(){
   S.won = now; if (fresh.length) { S.bingos += fresh.length; celebrate(now.length); }
 }
 function tap(fi){
+  if (S.on[fi]) { askStamp(fi); return; }
+  stamp(fi);
+}
+function stamp(fi){
   const d = new Date(), at = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  S.hist.push({ fi, prev: S.on[fi] ? { ...S.on[fi] } : null, won: S.won.slice(), bingos: S.bingos });
+  S.hist.push({ fi, prev: S.on[fi] ? { ...S.on[fi] } : null, won: S.won.slice(), bingos: S.bingos, dt: 1 });
   if (S.hist.length > 50) S.hist.shift();
   if (S.on[fi]) S.on[fi].n += 1; else S.on[fi] = { at, n: 1 };
   S.tally[fi] = (S.tally[fi] || 0) + 1;
@@ -257,9 +262,25 @@ function tap(fi){
 $("undo").addEventListener("click", () => {
   const h = S.hist.pop(); if (!h) return;
   if (h.prev) S.on[h.fi] = h.prev; else delete S.on[h.fi];
-  S.tally[h.fi] = Math.max(0, (S.tally[h.fi] || 0) - 1); S.won = h.won; S.bingos = h.bingos;
+  S.tally[h.fi] = Math.max(0, (S.tally[h.fi] || 0) - (h.dt == null ? 1 : h.dt)); S.won = h.won; S.bingos = h.bingos;
   save(); render();
 });
+
+// Stempel wieder entfernen: zählt aus Strichliste und Rangliste heraus, ein dadurch kaputtes Bingo wird abgezogen
+function unstamp(fi){
+  const on = S.on[fi]; if (!on) return;
+  S.hist.push({ fi, prev: { ...on }, won: S.won.slice(), bingos: S.bingos, dt: -on.n });
+  if (S.hist.length > 50) S.hist.shift();
+  S.tally[fi] = Math.max(0, (S.tally[fi] || 0) - on.n); delete S.on[fi];
+  const now = fullLines().map(lineKey), lost = S.won.filter((k) => !now.includes(k)).length;
+  S.won = now; S.bingos = Math.max(0, S.bingos - lost);
+  save(); render();
+}
+function askStamp(fi){
+  const on = S.on[fi], name = FIELDS[fi].t.replace(/­/g, "");
+  ask("„" + name + "“ ist gestempelt" + (on.n > 1 ? " (×" + on.n + ")" : "") + ".", "Stempel weg", () => unstamp(fi));
+  $("again").hidden = false; $("again").onclick = () => { done(); stamp(fi); };
+}
 
 function celebrate(count){
   $("bingoText").textContent = count > 1 ? count + " Reihen voll – Doppel-Bingo!" : "Reihe voll! Jetzt laut BINGO rufen.";
@@ -273,7 +294,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBingo
 // Bestätigung für „Neue Runde“, „Neue Karte“ (nur wenn schon gestempelt) und „Strichliste leeren“
 let pending = null;
 const ask = (text, yesLabel, fn) => { pending = fn; $("confirmText").textContent = text; $("yes").textContent = yesLabel; $("bar").hidden = true; $("confirm").hidden = false; $("no").focus(); };
-const done = () => { pending = null; $("confirm").hidden = true; $("bar").hidden = false; };
+const done = () => { pending = null; $("again").hidden = true; $("confirm").hidden = true; $("bar").hidden = false; };
 $("no").addEventListener("click", done);
 $("yes").addEventListener("click", () => { const f = pending; done(); if (f) f(); });
 const newCard = () => { S.order = mix(); S.won = fullLines().map(lineKey); S.hist = []; save(); render(); };
