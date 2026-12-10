@@ -138,9 +138,9 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   </section>
 
   <details id="tallyBox">
-    <summary>Strichliste: Was passiert am häufigsten?</summary>
+    <summary>Strichliste der Klasse: Was passiert am häufigsten?</summary>
     <ul class="tally" id="tally"></ul>
-    <p class="note" style="margin-bottom:10px">Zählt alle Runden zusammen. <button class="btn" id="tallyReset" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem">Strichliste leeren</button></p>
+    <p class="note" style="margin-bottom:10px">Zählt, wie oft es laut Klasse passiert ist (höchster Stand aller Mitspieler), dahinter dein eigener Wert. Aktualisiert sich alle 20 Sekunden. <button class="btn" id="tallyReset" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem">Strichliste leeren</button></p>
   </details>
 
   <p class="note">Tippe ein Feld an, wenn es passiert. Tippst du ein gestempeltes Feld nochmal an, kannst du „+1 nochmal“ zählen (×2, ×3 …) oder den Stempel wieder wegmachen. Weggemachte Stempel zählen auch in der Liste nicht mehr. Jeder bekommt beim ersten Öffnen eine eigene, gemischte 5×5-Karte. Die Mitte ist FREI.</p>
@@ -238,8 +238,10 @@ function render(){
   if (typeof queuePush === "function") queuePush();
   $("shuffle").title = stamped ? "Mischt die Karte neu – Stempel bleiben bei ihren Feldern" : "";
   // Strichliste
-  const rows = FIELDS.map((f, i) => ({ f, c: S.tally[i] || 0 })).sort((a, b) => b.c - a.c), max = Math.max(1, ...rows.map((r) => r.c));
-  $("tally").innerHTML = rows.map((r) => `<li><span aria-hidden="true">${r.f.i}</span><span>${r.f.t.replace(/­/g, "")}</span><span class="cnt">${r.c}×</span><span class="barw"><i style="width:${(r.c / max * 100).toFixed(0)}%"></i></span></li>`).join("");
+  // Klassen-Strichliste: je Begriff der höchste Stand aller Spieler (sonst zählt ein Moment 20-mal)
+  const cls = (i) => Math.max(S.tally[i] || 0, ...(window.CLS || []).filter((r) => r.device !== S.device).map((r) => +((r.tally || {})[i]) || 0));
+  const rows = FIELDS.map((f, i) => ({ f, c: cls(i), me: S.tally[i] || 0 })).sort((a, b) => b.c - a.c), max = Math.max(1, ...rows.map((r) => r.c));
+  $("tally").innerHTML = rows.map((r) => `<li><span aria-hidden="true">${r.f.i}</span><span>${r.f.t.replace(/­/g, "")}</span><span class="cnt">${r.c}× <small style="opacity:.6;font-weight:400">(du ${r.me})</small></span><span class="barw"><i style="width:${(r.c / max * 100).toFixed(0)}%"></i></span></li>`).join("");
 }
 
 function checkBingo(){
@@ -300,7 +302,7 @@ $("yes").addEventListener("click", () => { const f = pending; done(); if (f) f()
 const newCard = () => { S.order = mix(); S.won = fullLines().map(lineKey); S.hist = []; save(); render(); };
 $("shuffle").addEventListener("click", () => { if (Object.keys(S.on).length) ask("Karte neu mischen? Die Stempel bleiben, Reihen ändern sich.", "Ja, mischen", newCard); else newCard(); });
 $("reset").addEventListener("click", () => ask("Alle Stempel löschen und neue Runde starten?", "Ja, neue Runde", () => { S.on = {}; S.won = []; S.hist = []; S.rounds += 1; save(); render(); }));
-$("tallyReset").addEventListener("click", () => ask("Strichliste aller Runden leeren?", "Ja, leeren", () => { S.tally = {}; save(); render(); }));
+$("tallyReset").addEventListener("click", () => ask("Deine eigene Strichliste leeren? (Die der Klasse bleibt.)", "Ja, leeren", () => { S.tally = {}; save(); render(); }));
 
 // Konfetti
 const cv = $("fx"), cx = cv.getContext("2d"); let parts = [], raf = 0;
@@ -328,15 +330,15 @@ const total = () => Object.values(S.tally || {}).reduce((a, b) => a + b, 0);
 function queuePush(){ clearTimeout(pushT); pushT = setTimeout(push, 1200); }
 async function push(){
   if (!ONLINE || !S.name) return;
-  const body = { p_device: S.device, p_player: S.name, p_bingos: S.bingos, p_stamps: total() }, k = JSON.stringify(body);
+  const body = { p_device: S.device, p_player: S.name, p_bingos: S.bingos, p_stamps: total(), p_tally: S.tally }, k = JSON.stringify(body);
   if (k === lastSent) return;
   try { const r = await fetch(CFG.url + "/rest/v1/rpc/pf_save", { method: "POST", headers: HDR, body: k }); if (r.ok) { lastSent = k; load(); } else info("Speichern hat nicht geklappt – versuche es gleich nochmal."); }
   catch (e) { info("Keine Verbindung – dein Stand wird später übertragen."); }
 }
 async function load(){
   if (!ONLINE) { info("Die Online-Rangliste wird gerade eingerichtet."); return; }
-  try { const r = await fetch(CFG.url + "/rest/v1/pf_scores?select=device,player,bingos,stamps&order=bingos.desc,stamps.desc,updated_at.asc&limit=50", { headers: HDR });
-    if (!r.ok) throw 0; rows = await r.json(); drawRank(); }
+  try { const r = await fetch(CFG.url + "/rest/v1/pf_scores?select=device,player,bingos,stamps,tally&order=bingos.desc,stamps.desc,updated_at.asc&limit=50", { headers: HDR });
+    if (!r.ok) throw 0; rows = await r.json(); window.CLS = rows; drawRank(); render(); }
   catch (e) { info("Rangliste gerade nicht erreichbar."); }
 }
 function info(t){ $("rankInfo").textContent = t; }
