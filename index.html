@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PF Bingo · Rangliste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Caveat:wght@700&display=swap">
+<style>
+/* VOICE: frech, Pausenhof – ein Klassen-Gag, aber sauber gemacht
+   IDEA: ausgedrucktes Bingo-Blatt, das man mit einem roten Stempel abstempelt
+   PICTURE: die 3×3-Karte selbst, oben, groß
+   COLOUR and TYPE: Papierweiß/Tinte, Pastellfelder, Stempelrot, Gold für PF; Bricolage + Caveat-Stempel
+   LAYOUT: Karte, Status, Knöpfe, Zähler, Strichliste – eine Spalte, Handy zuerst */
+:root{
+  color-scheme:light;
+  --bg:#eef1f4; --paper:#fbfcfd; --ink:#16233a; --muted:#5b6678; --line:#1f2f4b;
+  --c1:#f6ecc4; --c2:#dbe9f6; --c3:#dcefd9; --c4:#f8efdc;
+  --stamp:#d8342b; --gold:#f2b81c; --win:#1f9d55;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --hand:"Caveat","Segoe Print",cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#10151d;--paper:#18202b;--ink:#e8edf5;--muted:#9aa6b8;--line:#40516e;
+  --c1:#3a3420;--c2:#1d2d40;--c3:#1f3423;--c4:#382f22;--stamp:#ff5a4f;--gold:#f5c443;--win:#3ccf7d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10151d;--paper:#18202b;--ink:#e8edf5;--muted:#9aa6b8;--line:#40516e;
+  --c1:#3a3420;--c2:#1d2d40;--c3:#1f3423;--c4:#382f22;--stamp:#ff5a4f;--gold:#f5c443;--win:#3ccf7d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;
+  padding:max(18px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(36px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:16px 12px 14px;position:relative}
+.card::before{content:"";position:absolute;inset:6px;border:1.5px solid var(--line);border-radius:13px;opacity:.35;pointer-events:none}
+header{text-align:center;margin-bottom:12px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,11vw,3.3rem);line-height:1;margin:0;letter-spacing:-.01em}
+h1 .pf{background:var(--gold);color:#16233a;padding:0 .14em;border-radius:6px}
+h1 .star{color:var(--gold);font-size:.55em;vertical-align:.35em}
+.sub{font-size:.95rem;color:var(--muted);font-weight:500;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2.5px solid var(--line);border-radius:6px;overflow:hidden}
+.cell{appearance:none;border:0;border-right:2px solid var(--line);border-bottom:2px solid var(--line);aspect-ratio:1/1;width:100%;
+  padding:6px 4px 16px;font:inherit;color:var(--ink);cursor:pointer;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s ease,filter .12s ease}
+.cell:nth-child(3n){border-right:0}.cell:nth-child(n+7){border-bottom:0}
+.cell:hover{filter:brightness(1.04)}.cell:active{transform:scale(.97)}
+.cell:focus-visible{outline:3px solid var(--stamp);outline-offset:-5px}
+.cell .t{font-family:var(--display);font-weight:600;font-size:clamp(.8rem,3.9vw,1.15rem);line-height:1.1;hyphens:auto;overflow-wrap:anywhere}
+.cell .i{font-size:clamp(1.2rem,6vw,1.8rem);line-height:1}
+.cell .at{position:absolute;bottom:3px;left:0;right:0;font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell .n{position:absolute;top:4px;right:5px;font:700 .8rem/1 var(--body);color:#fff;background:var(--stamp);border-radius:999px;padding:3px 6px}
+.cell[data-bg="1"]{background:var(--c1)}.cell[data-bg="2"]{background:var(--c2)}.cell[data-bg="3"]{background:var(--c3)}.cell[data-bg="4"]{background:var(--c4)}
+.stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:scale(1.6) rotate(-14deg)}
+.stamp span{width:72%;aspect-ratio:1;border:4px solid var(--stamp);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--hand);font-size:clamp(1.3rem,7vw,2rem);color:var(--stamp);background:color-mix(in srgb,var(--stamp) 8%,transparent)}
+.cell.on .stamp{opacity:.9;transform:scale(1) rotate(-14deg);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+.cell.on .t,.cell.on .i{opacity:.4}
+.cell.win{box-shadow:inset 0 0 0 4px var(--win)}
+.rules{margin:12px 4px 0;text-align:center;font-size:.92rem;line-height:1.45}
+.status{text-align:center;font-weight:600;font-size:1rem;min-height:1.5em}
+.status b{color:var(--stamp)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{appearance:none;font:inherit;font-weight:600;font-size:.95rem;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+.btn:hover{background:color-mix(in srgb,var(--line) 10%,var(--paper))}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.btn.danger{border-color:var(--stamp);color:var(--stamp)}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;font-size:.95rem}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-size:1.05rem}
+details{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:4px 14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tally{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.tally li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.92rem}
+.tally .barw{grid-column:2/4;height:6px;border-radius:3px;background:color-mix(in srgb,var(--line) 15%,transparent);overflow:hidden}
+.tally .barw i{display:block;height:100%;background:var(--stamp)}
+.tally .cnt{font-variant-numeric:tabular-nums;font-weight:600}
+.note{text-align:center;font-size:.82rem;color:var(--muted);margin:0}
+.bingo{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:color-mix(in srgb,var(--bg) 60%,transparent);padding:16px}
+.bingo .box{background:var(--paper);border:3px solid var(--line);border-radius:20px;padding:22px 26px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;max-width:360px}
+.bingo .big{font-family:var(--display);font-weight:800;font-size:clamp(3rem,16vw,4.6rem);line-height:1;color:var(--stamp);transform:rotate(-4deg)}
+.bingo p{margin:0;color:var(--muted)}
+.rank{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:14px 16px}
+.rank h2{font-family:var(--display);font-weight:800;font-size:1.5rem;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.rank .me{font-size:.9rem;color:var(--muted);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.rank ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;counter-reset:r}
+.rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;font-variant-numeric:tabular-nums}
+.rank li:nth-child(odd){background:color-mix(in srgb,var(--line) 7%,transparent)}
+.rank li.mine{box-shadow:inset 0 0 0 2px var(--gold)}
+.rank .pos{font-family:var(--display);font-weight:800;text-align:center}
+.rank .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .b{font-weight:800;color:var(--stamp)} .rank .s{color:var(--muted);font-size:.85rem}
+.rank .info{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.namebox{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.namebox form{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;width:min(360px,100%)}
+.namebox h3{margin:0;font-family:var(--display);font-size:1.4rem}
+.namebox input{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.namebox p{margin:0;font-size:.85rem;color:var(--muted)}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+@media (prefers-reduced-motion:reduce){.cell,.cell.on .stamp{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card" aria-label="Bingo-Karte">
+    <header>
+      <h1><span class="star">★</span> <span class="pf">PF</span> BINGO <span class="star">★</span></h1>
+      <div class="sub" id="sub">3×3 Berufsakademie Bingo · 20 Begriffe</div>
+    </header>
+    <div class="grid" id="grid" role="group" aria-label="Felder"></div>
+    <p class="rules">Wer eine Reihe voll hat (waagrecht, senkrecht oder diagonal), ruft <b>BINGO!</b></p>
+  </section>
+
+  <div class="status" id="status" aria-live="polite"></div>
+
+  <div class="bar" id="bar">
+    <button class="btn" id="undo" type="button" disabled>↶ Rückgängig</button>
+    <button class="btn" id="shuffle" type="button">Neue Karte</button>
+    <button class="btn danger" id="reset" type="button">Neue Runde</button>
+  </div>
+  <div class="confirm" id="confirm" hidden>
+    <span id="confirmText">Alle Stempel löschen?</span>
+    <button class="btn danger" id="yes" type="button">Ja</button>
+    <button class="btn" id="no" type="button">Abbrechen</button>
+  </div>
+
+  <div class="stats"><span>Runde <b id="sRounds">1</b></span><span>Bingos <b id="sBingos">0</b></span><span>Stempel <b id="sStamps">0</b></span></div>
+
+  <section class="rank" aria-labelledby="rankH">
+    <h2 id="rankH">🏆 Rangliste der Klasse</h2>
+    <p class="me"><span id="meName">Noch kein Name</span><button class="btn" id="nameBtn" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem">Name ändern</button></p>
+    <ol id="rankList"></ol>
+    <p class="info" id="rankInfo">Rangliste wird geladen …</p>
+  </section>
+
+  <details id="tallyBox">
+    <summary>Strichliste: Was passiert am häufigsten?</summary>
+    <ul class="tally" id="tally"></ul>
+    <p class="note" style="margin-bottom:10px">Zählt alle Runden zusammen. <button class="btn" id="tallyReset" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem">Strichliste leeren</button></p>
+  </details>
+
+  <p class="note">Tippe ein Feld an, wenn es passiert. Passiert es nochmal, tippe wieder: dann zählt es mit (×2, ×3 …). Vertippt? „Rückgängig“. Jeder bekommt beim ersten Öffnen eine eigene Karte mit 9 zufälligen Begriffen aus 20 – „Neue Karte“ zieht neu.</p>
+</div>
+
+<div class="namebox" id="nameBox" hidden role="dialog" aria-modal="true" aria-labelledby="nameH">
+  <form id="nameForm">
+    <h3 id="nameH">Dein Name für die Rangliste</h3>
+    <input id="nameIn" maxlength="20" autocomplete="nickname" placeholder="z. B. Andi oder Spitzname" required>
+    <p>Bis 20 Zeichen. Er ist für alle sichtbar, die den Link haben – ein Spitzname reicht.</p>
+    <div class="bar"><button class="btn danger" type="submit">Speichern</button><button class="btn" type="button" id="nameSkip">Später</button></div>
+  </form>
+</div>
+<div class="bingo" id="bingo" hidden role="dialog" aria-modal="true" aria-labelledby="bingoBig">
+  <div class="box">
+    <div class="big" id="bingoBig">BINGO!</div>
+    <p id="bingoText">Reihe voll!</p>
+    <button class="btn" id="close" type="button">Weiterspielen</button>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+<script src="config.js"></script>
+
+<script>
+{
+const FIELDS = [
+  {t:"Militär", i:"🪖", bg:1},
+  {t:"AV Dual", i:"📚", bg:4},
+  {t:"Toyota", i:"🚗", bg:2},
+  {t:"Urlaubs\u00ADstories", i:"🌴", bg:4},
+  {t:"Zu spät kommen", i:"⏰", bg:2},
+  {t:"Mitten im Unterricht raus\u00ADgehen", i:"🚪", bg:3},
+  {t:"Wisst ihr, was … heißt?", i:"🤔", bg:3},
+  {t:"Früher …", i:"🧑‍🏫", bg:3},
+  {t:"China", i:"🇨🇳", bg:3},
+  {t:"USA", i:"🇺🇸", bg:2},
+  {t:"Braun (PG)", i:"👔", bg:1},
+  {t:"Automobil", i:"🏎️", bg:2},
+  {t:"Google", i:"🔎", bg:2},
+  {t:"Musk", i:"🚀", bg:1},
+  {t:"Über Schüler ranten", i:"😤", bg:4},
+  {t:"Alles außer Unterricht", i:"🙃", bg:3},
+  {t:"Politik", i:"🏛️", bg:1},
+  {t:"Boots\u00ADschein", i:"⛵", bg:2},
+  {t:"Temu", i:"📦", bg:4},
+  {t:"Shein", i:"🛍️", bg:4}
+];
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const KEY = "pf-bingo-v3", OLD = "pf-bingo-v2";
+const mix = () => { const a = FIELDS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 9); };
+let S = null;
+try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+if (!S) {
+  S = { order: mix(), on: {}, won: [], rounds: 1, bingos: 0, tally: {}, hist: [] };
+  try { const o = JSON.parse(localStorage.getItem(OLD) || "null"); // Stand aus v2 übernehmen, neue Karte aus dem größeren Pool
+    if (o) { S.rounds = o.rounds || 1; S.bingos = o.bingos || 0; S.tally = o.tally || {}; if (o.device) S.device = o.device; if (o.name) S.name = o.name; } } catch (e) {}
+}
+S.tally = S.tally || {}; S.hist = S.hist || [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = (id) => document.getElementById(id);
+const lineKey = (l) => l.map((p) => S.order[p]).sort().join("-");
+const fullLines = () => LINES.filter((l) => l.every((p) => S.on[S.order[p]]));
+
+function render(){
+  const grid = $("grid"); grid.innerHTML = "";
+  const winCells = new Set(); fullLines().forEach((l) => l.forEach((p) => winCells.add(p)));
+  S.order.forEach((fi, pos) => {
+    const f = FIELDS[fi], on = S.on[fi], b = document.createElement("button");
+    b.type = "button"; b.className = "cell" + (on ? " on" : "") + (winCells.has(pos) ? " win" : ""); b.dataset.bg = f.bg;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", f.t.replace(/­/g, "") + (on ? ", gestempelt" + (on.n > 1 ? ", " + on.n + " Mal" : "") : ""));
+    b.innerHTML = '<span class="t"></span><span class="i" aria-hidden="true"></span><span class="stamp" aria-hidden="true"><span>PF!</span></span>';
+    b.querySelector(".t").textContent = f.t; b.querySelector(".i").textContent = f.i;
+    if (on) { const at = document.createElement("span"); at.className = "at"; at.textContent = "um " + on.at; b.appendChild(at);
+      if (on.n > 1) { const n = document.createElement("span"); n.className = "n"; n.textContent = "×" + on.n; b.appendChild(n); } }
+    b.addEventListener("click", () => tap(fi));
+    grid.appendChild(b);
+  });
+  const stamped = Object.keys(S.on).length, lines = fullLines().length;
+  $("sRounds").textContent = S.rounds; $("sBingos").textContent = S.bingos; $("sStamps").textContent = stamped;
+  const st = $("status");
+  if (lines) st.innerHTML = "<b>BINGO</b> – " + lines + (lines === 1 ? " Reihe voll" : " Reihen voll");
+  else { let best = 0; LINES.forEach((l) => { best = Math.max(best, l.filter((p) => S.on[S.order[p]]).length); });
+    st.textContent = stamped === 0 ? "Noch nichts passiert. Abwarten …" : best === 2 ? "Nur noch 1 Feld bis BINGO!" : stamped + " von 9 Feldern gestempelt"; }
+  $("undo").disabled = !S.hist.length;
+  if (typeof queuePush === "function") queuePush();
+  $("shuffle").title = stamped ? "Mischt die Karte neu – Stempel bleiben bei ihren Feldern" : "";
+  // Strichliste
+  const rows = FIELDS.map((f, i) => ({ f, c: S.tally[i] || 0 })).sort((a, b) => b.c - a.c), max = Math.max(1, ...rows.map((r) => r.c));
+  $("tally").innerHTML = rows.map((r) => `<li><span aria-hidden="true">${r.f.i}</span><span>${r.f.t.replace(/­/g, "")}</span><span class="cnt">${r.c}×</span><span class="barw"><i style="width:${(r.c / max * 100).toFixed(0)}%"></i></span></li>`).join("");
+}
+
+function checkBingo(){
+  const now = fullLines().map(lineKey), fresh = now.filter((k) => !S.won.includes(k));
+  S.won = now; if (fresh.length) { S.bingos += fresh.length; celebrate(now.length); }
+}
+function tap(fi){
+  const d = new Date(), at = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  S.hist.push({ fi, prev: S.on[fi] ? { ...S.on[fi] } : null, won: S.won.slice(), bingos: S.bingos });
+  if (S.hist.length > 50) S.hist.shift();
+  if (S.on[fi]) S.on[fi].n += 1; else S.on[fi] = { at, n: 1 };
+  S.tally[fi] = (S.tally[fi] || 0) + 1;
+  if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+  checkBingo(); save(); render();
+}
+$("undo").addEventListener("click", () => {
+  const h = S.hist.pop(); if (!h) return;
+  if (h.prev) S.on[h.fi] = h.prev; else delete S.on[h.fi];
+  S.tally[h.fi] = Math.max(0, (S.tally[h.fi] || 0) - 1); S.won = h.won; S.bingos = h.bingos;
+  save(); render();
+});
+
+function celebrate(count){
+  $("bingoText").textContent = count > 1 ? count + " Reihen voll – Doppel-Bingo!" : "Reihe voll! Jetzt laut BINGO rufen.";
+  $("bingo").hidden = false; $("close").focus(); confetti();
+}
+const closeBingo = () => { $("bingo").hidden = true; };
+$("close").addEventListener("click", closeBingo);
+$("bingo").addEventListener("click", (e) => { if (e.target.id === "bingo") closeBingo(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBingo(); });
+
+// Bestätigung für „Neue Runde“, „Neue Karte“ (nur wenn schon gestempelt) und „Strichliste leeren“
+let pending = null;
+const ask = (text, yesLabel, fn) => { pending = fn; $("confirmText").textContent = text; $("yes").textContent = yesLabel; $("bar").hidden = true; $("confirm").hidden = false; $("no").focus(); };
+const done = () => { pending = null; $("confirm").hidden = true; $("bar").hidden = false; };
+$("no").addEventListener("click", done);
+$("yes").addEventListener("click", () => { const f = pending; done(); if (f) f(); });
+const newCard = () => { S.order = mix(); S.won = fullLines().map(lineKey); S.hist = []; save(); render(); };
+$("shuffle").addEventListener("click", () => { if (Object.keys(S.on).length) ask("Karte neu mischen? Die Stempel bleiben, Reihen ändern sich.", "Ja, mischen", newCard); else newCard(); });
+$("reset").addEventListener("click", () => ask("Alle Stempel löschen und neue Runde starten?", "Ja, neue Runde", () => { S.on = {}; S.won = []; S.hist = []; S.rounds += 1; save(); render(); }));
+$("tallyReset").addEventListener("click", () => ask("Strichliste aller Runden leeren?", "Ja, leeren", () => { S.tally = {}; save(); render(); }));
+
+// Konfetti
+const cv = $("fx"), cx = cv.getContext("2d"); let parts = [], raf = 0;
+function confetti(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const dpr = window.devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ["#d8342b", "#f2b81c", "#2b7de0", "#1f9d55", "#16233a"];
+  for (let i = 0; i < 160; i++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .45, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[i % cols.length], life: 0 });
+  if (!raf) tick();
+}
+function tick(){
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts.forEach((p) => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life++; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore(); });
+  parts = parts.filter((p) => p.y < innerHeight + 40 && p.life < 400);
+  raf = parts.length ? requestAnimationFrame(tick) : 0; if (!raf) cx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+// ---------- Online-Rangliste (Supabase, REST) ----------
+const CFG = window.PF_CONFIG || {}, ONLINE = !!(CFG.url && CFG.key);
+if (!S.device) S.device = (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ Math.random() * 16 >> c / 4).toString(16)));
+S.name = S.name || "";
+const HDR = { apikey: CFG.key, "Content-Type": "application/json" };
+let lastSent = "", pushT = 0, askedName = false, rows = [];
+const total = () => Object.values(S.tally || {}).reduce((a, b) => a + b, 0);
+function queuePush(){ clearTimeout(pushT); pushT = setTimeout(push, 1200); }
+async function push(){
+  if (!ONLINE || !S.name) return;
+  const body = { p_device: S.device, p_player: S.name, p_bingos: S.bingos, p_stamps: total() }, k = JSON.stringify(body);
+  if (k === lastSent) return;
+  try { const r = await fetch(CFG.url + "/rest/v1/rpc/pf_save", { method: "POST", headers: HDR, body: k }); if (r.ok) { lastSent = k; load(); } else info("Speichern hat nicht geklappt – versuche es gleich nochmal."); }
+  catch (e) { info("Keine Verbindung – dein Stand wird später übertragen."); }
+}
+async function load(){
+  if (!ONLINE) { info("Die Online-Rangliste wird gerade eingerichtet."); return; }
+  try { const r = await fetch(CFG.url + "/rest/v1/pf_scores?select=device,player,bingos,stamps&order=bingos.desc,stamps.desc,updated_at.asc&limit=50", { headers: HDR });
+    if (!r.ok) throw 0; rows = await r.json(); drawRank(); }
+  catch (e) { info("Rangliste gerade nicht erreichbar."); }
+}
+function info(t){ $("rankInfo").textContent = t; }
+function drawRank(){
+  const ol = $("rankList"); ol.innerHTML = "";
+  rows.forEach((r, i) => { const li = document.createElement("li"); if (r.device === S.device) li.className = "mine";
+    const medal = ["🥇", "🥈", "🥉"][i] || String(i + 1);
+    [["pos", medal], ["nm", r.player], ["b", r.bingos + " Bingo" + (r.bingos === 1 ? "" : "s")], ["s", r.stamps + " Stempel"]].forEach(([c, t]) => { const sp = document.createElement("span"); sp.className = c; sp.textContent = t; li.appendChild(sp); });
+    ol.appendChild(li); });
+  info(rows.length ? (S.name ? "" : "Trag einen Namen ein, um mitzumachen.") : "Noch niemand drin – hol dir den ersten Platz!");
+}
+function showName(){ $("nameIn").value = S.name; $("nameBox").hidden = false; setTimeout(() => $("nameIn").focus(), 50); }
+$("nameBtn").addEventListener("click", showName);
+$("nameSkip").addEventListener("click", () => { $("nameBox").hidden = true; });
+$("nameForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("nameIn").value.trim().replace(/[<>]/g, "").slice(0, 20); if (!v) return;
+  S.name = v; save(); $("nameBox").hidden = true; $("meName").textContent = "Du spielst als: " + v; lastSent = ""; push(); });
+$("meName").textContent = S.name ? "Du spielst als: " + S.name : "Noch kein Name";
+$("grid").addEventListener("click", () => { if (ONLINE && !S.name && !askedName) { askedName = true; setTimeout(showName, 400); } });
+if (!ONLINE) $("nameBtn").hidden = true;
+load(); setInterval(() => { if (!document.hidden) load(); }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+save(); render(); queuePush();
+}
+</script>
+</body>
+</html>
