@@ -122,6 +122,18 @@ body.pick .wrap>:not(#start){display:none!important}
 .size small{color:var(--muted);font-size:.85rem;display:block;margin-top:2px}
 .size .tag{font:700 .7rem var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--line) 14%,transparent);color:var(--muted);white-space:nowrap}
 .size.cur .tag{background:var(--gold);color:#16233a}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.game{appearance:none;font:inherit;color:var(--ink);cursor:pointer;border:2.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.game img,.game .gi{width:72px;height:72px;object-fit:contain;font-size:48px;line-height:72px}
+.game b{font-family:var(--display);font-weight:800;font-size:1.25rem}
+.game small{color:var(--muted);font-size:.78rem}
+.game.cur{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--paper))}
+.game:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.cell.pic{padding:1px}
+.cell.pic .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cell .st{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.cell.on .st{opacity:.45}
+.tally img{width:26px;height:26px;object-fit:contain;vertical-align:middle}
 #resume{align-self:center;background:var(--stamp);border-color:var(--stamp);color:#fff}
 #resume:hover{filter:brightness(1.08);background:var(--stamp)}
 #bar{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -168,7 +180,9 @@ details.help p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
 <body>
 <div class="wrap">
   <section class="start" id="start" hidden aria-labelledby="startH">
-    <h1 id="startH"><span class="star">★</span> <span class="pf">PF</span> BINGO <span class="star">★</span></h1>
+    <h1 id="startH"><span class="star">★</span> <span class="pf gname">PF</span> BINGO <span class="star">★</span></h1>
+    <p class="lead">Welches Bingo spielst du?</p>
+    <div class="games" id="games"></div>
     <p class="lead">Wähle deine Karte – je größer, desto schwerer das Bingo.</p>
     <button class="btn" id="resume" type="button" hidden>▶ Weiterspielen</button>
     <div class="sizes" id="sizes"></div>
@@ -176,7 +190,7 @@ details.help p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
   </section>
   <section class="card" aria-label="Bingo-Karte">
     <header>
-      <h1><span class="star">★</span> <span class="pf">PF</span> BINGO <span class="star">★</span></h1>
+      <h1><span class="star">★</span> <span class="pf gname">PF</span> BINGO <span class="star">★</span></h1>
       <div class="sub" id="sub">5×5 Berufsakademie Bingo · 33 Begriffe</div>
     </header>
     <div class="grid" id="grid" role="group" aria-label="Felder"></div>
@@ -215,7 +229,7 @@ details.help p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
   </details>
 
   <details class="help"><summary>So funktioniert's</summary><p>Tippe ein Feld an, wenn es passiert. Tippst du ein gestempeltes Feld nochmal an, kannst du „+1 nochmal“ zählen (×2, ×3 …) oder den Stempel wieder wegmachen. Weggemachte Stempel zählen auch in der Liste nicht mehr. Jeder bekommt beim ersten Öffnen eine eigene, zufällig gemischte Karte: 3×3, 4×4 oder 5×5 (Knopf „Kartengröße“). Bei 5×5 ist die Mitte FREI.</p></details>
-  <p class="note">PF Bingo · nur zum Spaß in der Klasse</p>
+  <p class="note" id="foot">PF Bingo · nur zum Spaß in der Klasse</p>
 </div>
 
 <div class="namebox" id="nameBox" hidden role="dialog" aria-modal="true" aria-labelledby="nameH">
@@ -238,7 +252,7 @@ details.help p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
 
 <script>
 {
-const FIELDS = [
+const PF_FIELDS = [
   {t:"Militär", i:"🪖", bg:1},
   {t:"AV Dual", i:"📚", bg:4},
   {t:"Toyota", i:"🚗", bg:2},
@@ -273,25 +287,61 @@ const FIELDS = [
   {t:"Audi", i:"🚘", bg:3},
   {t:"Donald", i:"🦅", bg:2}
 ];
+const KC_FIELDS = [
+  {t:"Im geistigen Fluss", img:"kc-fluss.webp", bg:1},
+  {t:"Rückkopplung", img:"kc-rueck.webp", bg:2},
+  {t:"Ich spiele Ihnen den Ball zu!", img:"kc-ball.webp", bg:3},
+  {t:"Nach oben verzahnen", img:"kc-verzahnen.webp", bg:4},
+  {t:"Von der Hand in den Kopf", img:"kc-hand.webp", bg:1},
+  {t:"Tue Gutes und rede darüber!", img:"kc-gutes.webp", bg:2},
+  {t:"Wer schreibt, der bleibt!", img:"kc-schreibt.webp", bg:3},
+  {t:"Spaß beiseite!", img:"kc-spass.webp", bg:4},
+  {t:"Das müssen wir auf dem Radar haben", img:"kc-radar.webp", bg:1},
+  {t:"Mit dem Ohr am Puls der Zeit!", img:"kc-puls.webp", bg:2},
+  {t:"In den Mittelpunkt rücken", img:"kc-mittelpunkt.webp", bg:3},
+  {t:"Gönnen wir uns den Luxus!", img:"kc-luxus.webp", bg:4},
+  {t:"Leuud", img:"kc-leuud.webp", bg:1},
+  {t:"Denken Sie an Ihr fotografisches Gedächtnis", img:"kc-foto.webp", bg:2},
+  {t:"Denken Sie mit!", img:"kc-mitdenken.webp", bg:3},
+  {t:"Machen Sie sich ein Beispiel auf!", img:"kc-beispiel.webp", bg:4},
+  {t:"Auf was möchte ich raus?", img:"kc-raus.webp", bg:1}
+];
+const GAMES = {
+  pf: { id: "pf", name: "PF", fields: PF_FIELDS, key: "pf-bingo-v4", old: "pf-bingo-v3", stamp: "PF!", sub: "Berufsakademie Bingo", icon: "🧑‍🏫", note: " Begriffe aus dem Unterricht" },
+  kc: { id: "kc", name: "KC", fields: KC_FIELDS, key: "kc-bingo-v1", old: "", stamp: "KC!", sub: "Sprüche-Bingo", img: "kc-ball.webp", note: " Sprüche als Sticker" }
+};
+const qb = new URLSearchParams(location.search).get("b");
+let GID = qb && GAMES[qb] ? qb : (() => { try { return localStorage.getItem("bingo-game"); } catch (e) { return null; } })();
+if (!GAMES[GID]) GID = "pf";
+try { localStorage.setItem("bingo-game", GID); } catch (e) {}
+const G = GAMES[GID], FIELDS = G.fields;
+document.title = G.name + " Bingo · Rangliste";
+document.querySelectorAll(".gname").forEach((e) => { e.textContent = G.name; });
+document.getElementById("foot").textContent = G.name + " Bingo · nur zum Spaß in der Klasse";
 let N = 5, MID = 12, LINES = [];
-const SIZES = [{ n: 3, name: "Schnell", d: "9 Felder · Bingo kommt schnell", tag: "leicht" }, { n: 4, name: "Klassik", d: "16 Felder · ausgewogen", tag: "mittel" }, { n: 5, name: "Profi", d: "24 Felder + FREI in der Mitte", tag: "schwer" }];
+const SIZES_ALL = [{ n: 3, name: "Schnell", d: "9 Felder · Bingo kommt schnell", tag: "leicht" }, { n: 4, name: "Klassik", d: "16 Felder · ausgewogen", tag: "mittel" }, { n: 5, name: "Profi", d: "24 Felder + FREI in der Mitte", tag: "schwer" }];
+const SIZES = SIZES_ALL.filter((z) => z.n * z.n - (z.n === 5 ? 1 : 0) <= FIELDS.length);
 function setSize(n){
   N = n; MID = n === 5 ? 12 : -1; LINES = [];
   for (let r = 0; r < N; r++) { LINES.push([...Array(N)].map((_, c) => r * N + c)); LINES.push([...Array(N)].map((_, c) => c * N + r)); }
   LINES.push([...Array(N)].map((_, i) => i * N + i)); LINES.push([...Array(N)].map((_, i) => i * N + (N - 1 - i)));
   const g = document.getElementById("grid"); g.dataset.n = N; g.style.gridTemplateColumns = "repeat(" + N + ",minmax(0,1fr))";
 }
-const KEY = "pf-bingo-v4", OLD = "pf-bingo-v3";
+const KEY = G.key, OLD = G.old;
 const mix = () => { const a = FIELDS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } const b = a.slice(0, N * N - (MID >= 0 ? 1 : 0)); if (MID >= 0) b.splice(MID, 0, -1); return b; };
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
 if (!S) {
+  setSize(SIZES[SIZES.length - 1].n);
   S = { order: mix(), on: {}, won: [], rounds: 1, bingos: 0, tally: {}, hist: [] };
-  try { const o = JSON.parse(localStorage.getItem(OLD) || "null"); // Stand aus v2 übernehmen, neue Karte aus dem größeren Pool
+  try { const o = OLD ? JSON.parse(localStorage.getItem(OLD) || "null") : null;
+    if (!OLD) { const p = JSON.parse(localStorage.getItem(GAMES.pf.key) || "null"); if (p && p.name) S.name = p.name; } // Stand aus v2 übernehmen, neue Karte aus dem größeren Pool
     if (o) { S.rounds = o.rounds || 1; S.bingos = o.bingos || 0; S.tally = o.tally || {}; if (o.device) S.device = o.device; if (o.name) S.name = o.name; } } catch (e) {}
 }
 S.tally = S.tally || {}; S.hist = S.hist || [];
-S.size = S.size || Math.round(Math.sqrt(S.order.length)) || 5; setSize(S.size);
+S.size = S.size || Math.round(Math.sqrt(S.order.length)) || 5;
+if (!SIZES.some((z) => z.n === S.size)) { S.size = SIZES[SIZES.length - 1].n; setSize(S.size); S.order = mix(); }
+setSize(S.size);
 // Runden-Protokoll: Bingos je Runde (Runde = bis „Neue Runde“ gedrückt wird)
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 S.rlog = S.rlog || []; if (S.rbase == null) S.rbase = S.rounds === 1 ? 0 : S.bingos; S.rday = S.rday || today();
@@ -302,6 +352,7 @@ const onP = (p) => S.order[p] === -1 || !!S.on[S.order[p]];
 const lineKey = (l) => l.map((p) => S.order[p]).sort().join("-");
 const fullLines = () => LINES.filter((l) => l.every(onP));
 
+const f0img = !!FIELDS[0].img;
 function render(){
   const grid = $("grid"); grid.innerHTML = "";
   const winCells = new Set(); fullLines().forEach((l) => l.forEach((p) => winCells.add(p)));
@@ -309,11 +360,12 @@ function render(){
     if (fi === -1) { const fr = document.createElement("div"); fr.className = "cell free" + (winCells.has(pos) ? " win" : ""); fr.setAttribute("aria-label", "Freifeld");
       fr.innerHTML = '<span class="i" aria-hidden="true">⭐</span><span class="t">FREI</span>'; grid.appendChild(fr); return; }
     const f = FIELDS[fi], on = S.on[fi], b = document.createElement("button");
-    b.type = "button"; b.className = "cell" + (on ? " on" : "") + (winCells.has(pos) ? " win" : ""); b.dataset.bg = f.bg;
+    b.type = "button"; b.className = "cell" + (f.img ? " pic" : "") + (on ? " on" : "") + (winCells.has(pos) ? " win" : ""); b.dataset.bg = f.bg;
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.setAttribute("aria-label", f.t.replace(/­/g, "") + (on ? ", gestempelt" + (on.n > 1 ? ", " + on.n + " Mal" : "") : ""));
-    b.innerHTML = '<span class="t"></span><span class="i" aria-hidden="true"></span><span class="stamp" aria-hidden="true"><span>PF!</span></span>';
-    b.querySelector(".t").textContent = f.t; b.querySelector(".i").textContent = f.i;
+    b.innerHTML = '<span class="t"></span><span class="i" aria-hidden="true"></span><span class="stamp" aria-hidden="true"><span></span></span>';
+    b.querySelector(".t").textContent = f.t; b.querySelector(".stamp span").textContent = G.stamp;
+    if (f.img) { const im = document.createElement("img"); im.className = "st"; im.src = f.img; im.alt = ""; im.decoding = "async"; b.querySelector(".i").replaceWith(im); } else b.querySelector(".i").textContent = f.i;
     if (on) { b.title = "zuerst um " + on.at;
       if (on.n > 1) { const n = document.createElement("span"); n.className = "n"; n.textContent = "×" + on.n; b.appendChild(n); } }
     b.addEventListener("click", () => tap(fi));
@@ -325,7 +377,7 @@ function render(){
   if (lines) st.innerHTML = "<b>BINGO</b> – " + lines + (lines === 1 ? " Reihe voll" : " Reihen voll");
   else { let best = 0; LINES.forEach((l) => { best = Math.max(best, l.filter(onP).length); });
     st.textContent = stamped === 0 ? "Noch nichts passiert. Abwarten …" : best === N - 1 ? "🔥 Nur noch 1 Feld bis BINGO!" : stamped + " von " + (N * N - (MID >= 0 ? 1 : 0)) + " Feldern gestempelt"; st.classList.toggle("hot", best === N - 1); }
-  $("sub").textContent = N + "×" + N + " Berufsakademie Bingo · " + FIELDS.length + " Begriffe";
+  $("sub").textContent = N + "×" + N + " " + G.sub + " · " + FIELDS.length + (f0img ? " Sticker" : " Begriffe");
   $("undo").disabled = !S.hist.length;
   if (typeof queuePush === "function") queuePush();
   $("shuffle").title = stamped ? "Mischt die Karte neu – Stempel bleiben bei ihren Feldern" : "";
@@ -333,7 +385,7 @@ function render(){
   // Klassen-Strichliste: je Begriff der höchste Stand aller Spieler (sonst zählt ein Moment 20-mal)
   const cls = (i) => Math.max(S.tally[i] || 0, ...(window.CLS || []).filter((r) => r.device !== S.device).map((r) => +((r.tally || {})[i]) || 0));
   const rows = FIELDS.map((f, i) => ({ f, c: cls(i), me: S.tally[i] || 0 })).sort((a, b) => b.c - a.c), max = Math.max(1, ...rows.map((r) => r.c));
-  $("tally").innerHTML = rows.map((r) => `<li><span aria-hidden="true">${r.f.i}</span><span>${r.f.t.replace(/­/g, "")}</span><span class="cnt">${r.c}× <small style="opacity:.6;font-weight:400">(du ${r.me})</small></span><span class="barw"><i style="width:${(r.c / max * 100).toFixed(0)}%"></i></span></li>`).join("");
+  $("tally").innerHTML = rows.map((r) => `<li><span aria-hidden="true">${r.f.img ? '<img src="' + r.f.img + '" alt="">' : r.f.i}</span><span>${r.f.t.replace(/­/g, "")}</span><span class="cnt">${r.c}× <small style="opacity:.6;font-weight:400">(du ${r.me})</small></span><span class="barw"><i style="width:${(r.c / max * 100).toFixed(0)}%"></i></span></li>`).join("");
 }
 
 function checkBingo(){
@@ -402,7 +454,8 @@ function showStart(){
   $("sizes").innerHTML = SIZES.map((z) => { let m = ""; for (let i = 0; i < z.n * z.n; i++) m += '<i class="' + (z.n === 5 && i === 12 ? "fr" : (i % (z.n + 1) === 0 ? "st" : "")) + '"></i>';
     return '<button class="size' + (z.n === S.size ? " cur" : "") + '" type="button" data-n="' + z.n + '"><span class="mini" style="grid-template-columns:repeat(' + z.n + ',1fr)" aria-hidden="true">' + m + '</span><span><b>' + z.n + '×' + z.n + ' · ' + z.name + '</b><small>' + z.d + '</small></span><span class="tag">' + (z.n === S.size ? "aktuell" : z.tag) + '</span></button>'; }).join("");
   $("resume").hidden = !has; $("resume").textContent = "▶ Weiterspielen (" + S.size + "×" + S.size + ")";
-  $("startNote").textContent = FIELDS.length + " Begriffe aus dem Unterricht – jede Karte wird zufällig gemischt. Deine Stempel und die Strichliste bleiben beim Wechseln erhalten.";
+  $("games").innerHTML = Object.values(GAMES).map((g) => '<button class="game' + (g.id === GID ? " cur" : "") + '" type="button" data-g="' + g.id + '" aria-pressed="' + (g.id === GID) + '">' + (g.img ? '<img src="' + g.img + '" alt="">' : '<span class="gi" aria-hidden="true">' + g.icon + '</span>') + '<b>' + g.name + ' Bingo</b><small>' + g.fields.length + (g.img ? " Sticker" : " Begriffe") + '</small></button>').join("");
+  $("startNote").textContent = FIELDS.length + G.note + " – jede Karte wird zufällig gemischt. Deine Stempel und die Strichliste bleiben beim Wechseln erhalten.";
   document.body.classList.add("pick"); $("start").hidden = false; window.scrollTo(0, 0);
 }
 const hideStart = () => { document.body.classList.remove("pick"); $("start").hidden = true; window.scrollTo(0, 0); };
@@ -410,6 +463,7 @@ $("sizes").addEventListener("click", (e) => { const b = e.target.closest(".size"
   if (n !== S.size) { S.size = n; setSize(n); S.order = mix(); S.won = fullLines().map(lineKey); S.hist = []; save(); render(); }
   hideStart(); });
 $("resume").addEventListener("click", hideStart);
+$("games").addEventListener("click", (e) => { const b = e.target.closest(".game"); if (!b || b.dataset.g === GID) return; try { localStorage.setItem("bingo-game", b.dataset.g); } catch (x) {} location.href = location.pathname + "?b=" + b.dataset.g; });
 $("home").addEventListener("click", showStart);
 showStart();
 
@@ -439,14 +493,14 @@ const total = () => Object.values(S.tally || {}).reduce((a, b) => a + b, 0);
 function queuePush(){ clearTimeout(pushT); pushT = setTimeout(push, 1200); }
 async function push(){
   if (!ONLINE || !S.name) return;
-  const body = { p_device: S.device, p_player: S.name, p_bingos: S.bingos, p_stamps: total(), p_tally: S.tally, p_rounds: [...S.rlog, curRound()].slice(-30) }, k = JSON.stringify(body);
+  const body = { p_game: GID, p_device: S.device, p_player: S.name, p_bingos: S.bingos, p_stamps: total(), p_tally: S.tally, p_rounds: [...S.rlog, curRound()].slice(-30) }, k = JSON.stringify(body);
   if (k === lastSent) return;
   try { const r = await fetch(CFG.url + "/rest/v1/rpc/pf_save", { method: "POST", headers: HDR, body: k }); if (r.ok) { lastSent = k; load(); } else info("Speichern hat nicht geklappt – versuche es gleich nochmal."); }
   catch (e) { info("Keine Verbindung – dein Stand wird später übertragen."); }
 }
 async function load(){
   if (!ONLINE) { info("Die Online-Rangliste wird gerade eingerichtet."); return; }
-  try { const r = await fetch(CFG.url + "/rest/v1/pf_scores?select=device,player,bingos,stamps,tally,rounds&order=bingos.desc,stamps.desc,updated_at.asc&limit=50", { headers: HDR });
+  try { const r = await fetch(CFG.url + "/rest/v1/pf_scores?select=device,player,bingos,stamps,tally,rounds&game=eq." + GID + "&order=bingos.desc,stamps.desc,updated_at.asc&limit=50", { headers: HDR });
     if (!r.ok) throw 0; rows = await r.json(); window.CLS = rows; drawRank(); render(); }
   catch (e) { info("Rangliste gerade nicht erreichbar."); }
 }
