@@ -152,6 +152,11 @@ body.pick .wrap>:not(#start){display:none!important}
 .rank li{grid-template-columns:2em minmax(0,1fr) auto auto;gap:8px;padding:8px}
 .rank .b,.rank .s{white-space:nowrap}
 .rank .s{font-size:.78rem}
+.rank .rd{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:-2px}
+.rank .rd span{font:600 .72rem/1 var(--body);padding:3px 7px;border-radius:999px;background:color-mix(in srgb,var(--line) 14%,transparent);color:var(--muted);font-variant-numeric:tabular-nums}
+.rank .rd span.hit{background:color-mix(in srgb,var(--stamp) 18%,transparent);color:var(--ink)}
+.rank .rd span.now{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.rank .legend{font-size:.8rem;color:var(--muted);margin:0 0 8px}
 .live{margin-left:auto;font:600 .78rem var(--body);color:var(--win);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--win);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.3}}
@@ -198,6 +203,7 @@ details.help p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
   <section class="rank" aria-labelledby="rankH">
     <h2 id="rankH">🏆 Rangliste <span class="live" id="live" hidden><i></i><span id="liveN"></span></span></h2>
     <p class="me"><span id="meName">Noch kein Name</span><button class="btn" id="nameBtn" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem">Name ändern</button></p>
+    <p class="legend">Gesamt-Bingos, darunter Bingos je Runde (R1 · 2 = Runde 1: 2 Bingos, gold = aktuelle Runde).</p>
     <ol id="rankList"></ol>
     <p class="info" id="rankInfo">Rangliste wird geladen …</p>
   </section>
@@ -286,6 +292,10 @@ if (!S) {
 }
 S.tally = S.tally || {}; S.hist = S.hist || [];
 S.size = S.size || Math.round(Math.sqrt(S.order.length)) || 5; setSize(S.size);
+// Runden-Protokoll: Bingos je Runde (Runde = bis „Neue Runde“ gedrückt wird)
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+S.rlog = S.rlog || []; if (S.rbase == null) S.rbase = S.rounds === 1 ? 0 : S.bingos; S.rday = S.rday || today();
+const curRound = () => ({ r: S.rounds, b: Math.max(0, S.bingos - S.rbase), n: S.size, d: S.rday });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
 const onP = (p) => S.order[p] === -1 || !!S.on[S.order[p]];
@@ -383,7 +393,7 @@ $("no").addEventListener("click", done);
 $("yes").addEventListener("click", () => { const f = pending; done(); if (f) f(); });
 const newCard = () => { S.order = mix(); S.won = fullLines().map(lineKey); S.hist = []; save(); render(); };
 $("shuffle").addEventListener("click", () => { if (Object.keys(S.on).length) ask("Karte neu mischen? Die Stempel bleiben, Reihen ändern sich.", "Ja, mischen", newCard); else newCard(); });
-$("reset").addEventListener("click", () => ask("Alle Stempel löschen und neue Runde starten?", "Ja, neue Runde", () => { S.on = {}; S.won = []; S.hist = []; S.rounds += 1; save(); render(); }));
+$("reset").addEventListener("click", () => ask("Alle Stempel löschen und neue Runde starten?", "Ja, neue Runde", () => { S.rlog.push(curRound()); S.rlog = S.rlog.slice(-29); S.rbase = S.bingos; S.rday = today(); S.on = {}; S.won = []; S.hist = []; S.rounds += 1; save(); render(); }));
 $("tallyReset").addEventListener("click", () => ask("Deine eigene Strichliste leeren? (Die der Klasse bleibt.)", "Ja, leeren", () => { S.tally = {}; save(); render(); }));
 
 // Startseite: Kartengröße wählen
@@ -429,14 +439,14 @@ const total = () => Object.values(S.tally || {}).reduce((a, b) => a + b, 0);
 function queuePush(){ clearTimeout(pushT); pushT = setTimeout(push, 1200); }
 async function push(){
   if (!ONLINE || !S.name) return;
-  const body = { p_device: S.device, p_player: S.name, p_bingos: S.bingos, p_stamps: total(), p_tally: S.tally }, k = JSON.stringify(body);
+  const body = { p_device: S.device, p_player: S.name, p_bingos: S.bingos, p_stamps: total(), p_tally: S.tally, p_rounds: [...S.rlog, curRound()].slice(-30) }, k = JSON.stringify(body);
   if (k === lastSent) return;
   try { const r = await fetch(CFG.url + "/rest/v1/rpc/pf_save", { method: "POST", headers: HDR, body: k }); if (r.ok) { lastSent = k; load(); } else info("Speichern hat nicht geklappt – versuche es gleich nochmal."); }
   catch (e) { info("Keine Verbindung – dein Stand wird später übertragen."); }
 }
 async function load(){
   if (!ONLINE) { info("Die Online-Rangliste wird gerade eingerichtet."); return; }
-  try { const r = await fetch(CFG.url + "/rest/v1/pf_scores?select=device,player,bingos,stamps,tally&order=bingos.desc,stamps.desc,updated_at.asc&limit=50", { headers: HDR });
+  try { const r = await fetch(CFG.url + "/rest/v1/pf_scores?select=device,player,bingos,stamps,tally,rounds&order=bingos.desc,stamps.desc,updated_at.asc&limit=50", { headers: HDR });
     if (!r.ok) throw 0; rows = await r.json(); window.CLS = rows; drawRank(); render(); }
   catch (e) { info("Rangliste gerade nicht erreichbar."); }
 }
@@ -446,6 +456,11 @@ function drawRank(){
   rows.forEach((r, i) => { const li = document.createElement("li"); if (r.device === S.device) li.className = "mine";
     const medal = ["🥇", "🥈", "🥉"][i] || String(i + 1);
     [["pos", medal], ["nm", r.player], ["b", r.bingos + " Bingo" + (r.bingos === 1 ? "" : "s")], ["s", r.stamps + " Stempel"]].forEach(([c, t]) => { const sp = document.createElement("span"); sp.className = c; sp.textContent = t; li.appendChild(sp); });
+    const rl = (r.device === S.device ? [...S.rlog, curRound()] : (r.rounds || [])).slice(-6), last = rl.length ? rl[rl.length - 1].r : 0;
+    if (rl.length) { const rd = document.createElement("span"); rd.className = "rd";
+      rl.forEach((x) => { const c = document.createElement("span"); c.className = (x.b ? "hit" : "") + (x.r === last ? " now" : ""); c.textContent = "R" + x.r + " · " + x.b;
+        c.title = "Runde " + x.r + " (" + x.d.split("-").reverse().join(".") + ", " + x.n + "×" + x.n + "): " + x.b + " Bingo" + (x.b === 1 ? "" : "s"); rd.appendChild(c); });
+      li.appendChild(rd); }
     ol.appendChild(li); });
   $("live").hidden = !rows.length; $("liveN").textContent = "live · " + rows.length + " Spieler";
   info(rows.length ? (S.name ? "" : "Trag einen Namen ein, um mitzumachen.") : "Noch niemand drin – hol dir den ersten Platz!");
